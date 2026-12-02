@@ -8,6 +8,11 @@ periodic resistor networks whose spectral curve is rational:
 >
 > **[E3]** Erik Ersson, *All two-point resistances on 3.6.3.6, 3.12², 4.8² and two two-uniform tilings in closed
 > form* (preprint, 2026), proof of Theorem 1.
+>
+> **[E4]** Erik Ersson, *Exact resistances on a three-uniform tiling along a two-parameter family of rational
+> spectral curves* (preprint in preparation, 2026), Lemmas `lem:param` and `lem:poles`, Section `sec:tables`,
+> Theorems `thm:four` and `thm:four-edges`. The k-uniform cases of [E4] are described in the section
+> [k-uniform cases of [E4]](#k-uniform-cases-of-e4-added-december-2026) below.
 
 For eight lattices, and in the extension `LeanResidy.X` for three more cases (two of them for all values of a conductance), it proves, with all coefficients written out: the adjugate identity `M·A = D·I` for the Bloch
 Laplacian, that the rational parametrisation lies on the spectral curve, and that the integrand of the residue
@@ -62,6 +67,36 @@ The theorems hold for all parameter values at which no factor of `Dl` vanishes; 
 that this includes the whole physical region (`f2a_hD_unit`, `f2b_hD_unit`). The data for these two cases
 were produced by exact interpolation of the residue computation on a grid (`genk/`); Lean does not rely on
 the interpolation.
+
+## k-uniform cases of [E4] (added December 2026)
+
+The same three facts (A) `M·A = D·I`, (B) the parametrisation lies on the spectral curve, (C) the partial-fraction
+identity for every entry, for the tilings of [E4]. **For reviewers: read [`STATEMENTS_new.md`](STATEMENTS_new.md)**
+(same conventions as `STATEMENTS.md`; checked by `scripts/check_statements_new.py`, which also detects text
+appended to the end of a quoted statement). No existing Lean file was changed.
+
+| namespace | tiling | conductances | `V` | entries | build time (4 cores) |
+|---|---|---|---|---|---|
+| `Ck17b`, `Ck17c`, `Cg17_0 … Cg17_8`, `Cg17_11 … Cg17_13` | [3².6²; 3.6.3.6; 6³] (post 17) | the fourteen rational points of [E4], Table `tab:points` | 5 | 25 | 2.5–3.5 min each |
+| `Cu38` | the four-uniform tiling of `thm:four` (post 38) | `(a₀, …, a₄) = (8, 2, 2, 1, 12)` | 7 | 49 | ~7 min |
+| `X.C17pqK` | post 17 | **the whole genus-zero locus**, as rational functions of `p = e^{iβ}`, `q = e^{iγ}`, `0 < β < γ < π/2` | 5 | 25 | ~11 min, ~7 GB |
+| `X.C38pqK` | post 38 | **the whole genus-zero locus** of `thm:four` | 7 | 49 | ~3.5 h, 273 modules of up to ~12 GB |
+
+`X.C17pqK` and `X.C38pqK` use the Kronecker model of `X/Kron.lean` (unchanged). For post 38 the kernel checks are
+split into 273 modules `LeanResidy/X/C38/*.lean` that are built one or two at a time because of memory;
+`X/Case38pqK.lean` assembles them and has the same theorem statements as `X/Case17pqK.lean`.
+`AxiomsNya.lean` (240 theorems), `AxiomsNyaK.lean` (8) and `AxiomsNya38.lean` (10) print the axioms; all depend
+only on `propext`, `Classical.choice` and `Quot.sound`. The CI jobs `new-cases` and `post38-family` rebuild
+everything from scratch and run `scripts/ci_nya.sh` and `scripts/ci_38.sh`.
+
+Outside Lean, `scripts/check_data_nya.py`, `check_data_17pqK.py` and `check_data_38pqK.py` compare the data with
+the tables of [E4] (edge lists, conductances, `D = det M`, `A = adj M`, punctures). The data were generated with
+`gen/` (point cases) and `kron17/`, `kron38/` (families), but Lean does not trust them: a wrong coefficient makes
+a kernel check fail. Not formalised: birationality, the cycle `Γ` and `Λ`, Lemmas `lem:torus`, `lem:hess`,
+`lem:const`, `lem:anal`, the Galois data, the integration and the independence arguments.
+
+The new files were checked by internal reviews done by AI sessions other than the one that wrote them (not by
+people); a review by a Lean-literate person is welcome.
 
 ## How it works
 
