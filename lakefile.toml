@@ -8,3 +8,5 @@ rev = "81cb93dd9daa2d3d9cf275707da390fb66adadb0"
 
 [[lean_lib]]
 name = "LeanResidy"
+# Larger thread stack (1 GB, reserved lazily): X/Sanity38pqK.lean overflowed the default 8 MB on GitHub's runners.
+moreLeanArgs = ["--tstack=1048576"]
