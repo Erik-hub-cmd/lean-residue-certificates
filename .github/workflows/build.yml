@@ -41,3 +41,59 @@ jobs:
           fi
       - name: Check that STATEMENTS.md quotes the source verbatim
         run: python3 scripts/check_statements.py
+
+  # The k-uniform cases added in December 2026 (post 17 and post 38 of [E4]); see STATEMENTS_new.md.
+  new-cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Lean and the Mathlib cache (no build yet)
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: false
+      - name: Python packages for the data checks
+        run: pip install sympy numpy
+      - name: Build the fifteen point cases and the post 17 family, check axioms, statements and data
+        run: bash scripts/ci_nya.sh
+
+  post38-family:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Lean and the Mathlib cache (no build yet)
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: false
+      - name: Python packages for the data checks
+        run: pip install sympy numpy
+      - name: Check that there is no sorry, admit or native_decide
+        run: |
+          if grep -nwE "sorry|native_decide|admit" LeanResidy/X/Data38pqK.lean LeanResidy/X/Case38pqK.lean \
+              LeanResidy/X/Sanity38pqK.lean LeanResidy/X/SanityD38pqK.lean LeanResidy/X/C38/*.lean; then
+            echo "Found sorry/admit/native_decide"; exit 1
+          fi
+      - name: Build the 49 adjugate modules one at a time (about 12 GB each)
+        run: |
+          lake build LeanResidy.X.C38.Base
+          for m in $(cat LeanResidy/X/C38/queue_adj.txt); do
+            echo "::group::$m"; lake build $m --log-level=error; echo "::endgroup::"
+          done
+      - name: Build the other 225 kernel modules, two at a time (about 6 GB each)
+        run: |
+          worker() {
+            for m in $(sed -n "$1~2p" LeanResidy/X/C38/queue_rest.txt); do
+              lake build $m --log-level=error > "log_$1.txt" 2>&1 || { echo "FAILED: $m"; cat "log_$1.txt"; return 1; }
+              echo "$m ok"
+            done
+          }
+          worker 1 & p1=$!
+          worker 2 & p2=$!
+          wait $p1; r1=$?
+          wait $p2; r2=$?
+          [ $r1 = 0 ] && [ $r2 = 0 ]
+      - name: Assemble the theorems, sanity theorems, axioms, statements and data check
+        run: bash scripts/ci_38.sh
