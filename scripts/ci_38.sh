@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 FILES="LeanResidy/X/Data38pqK.lean LeanResidy/X/Case38pqK.lean LeanResidy/X/Sanity38pqK.lean LeanResidy/X/SanityD38pqK.lean LeanResidy/X/C38/*.lean"
 if grep -nwE "sorry|native_decide|admit" $FILES; then echo "FEL: sorry/native_decide/admit"; exit 1; fi
 for m in $(cat LeanResidy/X/C38/queue_adj.txt LeanResidy/X/C38/queue_rest.txt); do lake build $m --log-level=error; done
-lake build LeanResidy.X.Case38pqK LeanResidy.X.Sanity38pqK LeanResidy.X.SanityD38pqK --log-level=error
+# En i taget: parallellt bygge av de tre tog slut på minnet i GitHubs CI (runner shutdown).
+for m in LeanResidy.X.Case38pqK LeanResidy.X.Sanity38pqK LeanResidy.X.SanityD38pqK; do lake build $m --log-level=error; done
 lake env lean AxiomsNya38.lean > axioms_nya38.log
 tot=$(grep -c '^#print' AxiomsNya38.lean)
 okc=$(grep -cE "depends on axioms: \[propext, Classical.choice, Quot.sound\]|does not depend on any axioms" axioms_nya38.log)
