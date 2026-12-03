@@ -8,6 +8,9 @@ FILES="LeanResidy/X/Data38pqK.lean LeanResidy/X/Case38pqK.lean LeanResidy/X/Sani
 if grep -nwE "sorry|native_decide|admit" $FILES; then echo "FEL: sorry/native_decide/admit"; exit 1; fi
 for m in $(cat LeanResidy/X/C38/queue_adj.txt LeanResidy/X/C38/queue_rest.txt); do lake build $m --log-level=error; done
 # En i taget: parallellt bygge av de tre tog slut på minnet i GitHubs CI (runner shutdown).
+# Större stack: Sanity38pqK gav "Stack overflow detected" i GitHubs CI med standardgränsen 8 MB.
+# (glibc ger även Leans arbetstrådar denna storlek.)
+ulimit -s 1048576
 for m in LeanResidy.X.Case38pqK LeanResidy.X.Sanity38pqK LeanResidy.X.SanityD38pqK; do lake build $m --log-level=error; done
 lake env lean AxiomsNya38.lean > axioms_nya38.log
 tot=$(grep -c '^#print' AxiomsNya38.lean)
