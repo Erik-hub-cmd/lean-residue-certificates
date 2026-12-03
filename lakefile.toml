@@ -1,5 +1,9 @@
 name = "lean_residy"
 defaultTargets = ["LeanResidy"]
+# Mathlib is marked as designed for the module system; without this Lake repeats one warning per imported
+# Mathlib file in every module log and replays all of them, which exhausted Lake's memory/stack for
+# X/Sanity38pqK.lean (it imports the 274 modules of X/C38/).
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
@@ -8,5 +12,6 @@ rev = "81cb93dd9daa2d3d9cf275707da390fb66adadb0"
 
 [[lean_lib]]
 name = "LeanResidy"
-# Larger thread stack (1 GB, reserved lazily): X/Sanity38pqK.lean overflowed the default 8 MB on GitHub's runners.
+# Larger thread stack for Lean (1 GB, reserved lazily). Not needed after allowNonModules above, but the
+# post 38 build was verified with it, so it stays.
 moreLeanArgs = ["--tstack=1048576"]
